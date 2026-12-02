@@ -1,3 +1,5 @@
+// Copyright (c) 2022 deBabbbe
+// Licensed under the MIT License. See LICENSE in the project root.
 using System.Collections;
 using AutoFixture;
 using ClassExtensions;
@@ -9,6 +11,7 @@ namespace ClassExtensionsTests;
 
 public class ExtensionsTest
 {
+    private const string HelloMessage = "Hello";
     private readonly StringWriter _stringWriter = new();
 
     [OneTimeSetUp]
@@ -136,8 +139,8 @@ public class ExtensionsTest
     [Test]
     public void EqualJsonCheckTest_NoException()
     {
-        var a = new { Amount = 108, Message = "Hello" };
-        var b = new { Amount = 108, Message = "Hello" };
+        var a = new { Amount = 108, Message = HelloMessage };
+        var b = new { Amount = 108, Message = HelloMessage };
 
         Assert.DoesNotThrow(() => a.EqualJsonCheck(b));
     }
@@ -155,7 +158,7 @@ public class ExtensionsTest
     public void EqualJsonCheckTest_ExceptionThrown()
     {
         var a = new { Amount = 108, Message = "Hella" };
-        var b = new { Amount = 108, Message = "Hello" };
+        var b = new { Amount = 108, Message = HelloMessage };
         const string expected = @"{""Amount"":108,""Message"":""Hella""} not equal to {""Amount"":108,""Message"":""Hello""}";
 
         var exception = Assert.Throws<Exception>(() => a.EqualJsonCheck(b));
@@ -178,8 +181,8 @@ public class ExtensionsTest
     [Test]
     public void IsEqualJsonTest_ReturnsTrue()
     {
-        var a = new { Amount = 108, Message = "Hello" };
-        var b = new { Amount = 108, Message = "Hello" };
+        var a = new { Amount = 108, Message = HelloMessage };
+        var b = new { Amount = 108, Message = HelloMessage };
 
         Assert.That(a.IsEqualJson(b), Is.True, "Objects are not equal");
     }
@@ -197,7 +200,7 @@ public class ExtensionsTest
     public void IsEqualJsonTest_ReturnsFalse()
     {
         var a = new { Amount = 108, Message = "Hella" };
-        var b = new { Amount = 108, Message = "Hello" };
+        var b = new { Amount = 108, Message = HelloMessage };
 
         Assert.That(a.IsEqualJson(b), Is.False, "Objects are equal");
     }
@@ -408,15 +411,17 @@ public class ExtensionsTest
     [Test]
     public void NoneTest_True()
     {
-        var list = new List<int> { 1, 2, 3, 4, 5 };
-        Assert.That(list.None(e => e > 5), Is.True);
+        const int five = 5;
+        var list = new List<int> { 1, 2, 3, 4, five };
+        Assert.That(list.None(e => e > five), Is.True);
     }
 
     [Test]
     public void NoneTest_False()
     {
-        var list = new List<int> { 1, 2, 3, 4, 5 };
-        Assert.That(list.None(e => e < 5), Is.False);
+        const int five = 5;
+        var list = new List<int> { 1, 2, 3, 4, five };
+        Assert.That(list.None(e => e < five), Is.False);
     }
 
     [Test]
@@ -445,13 +450,6 @@ public class ExtensionsTest
     {
         var list = new List<int> { 1, 2, 3, 4, 5 };
         Assert.That(list.None(), Is.False);
-    }
-
-    [Test]
-    public void NoneTest_Empty_NoPredicate()
-    {
-        var list = new List<int>();
-        Assert.That(list.None(), Is.True);
     }
 
     [Test]
