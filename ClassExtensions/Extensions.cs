@@ -60,7 +60,7 @@ public static class Extensions
         !value.IsNullOrEmpty();
 
     public static string UseFormat(this string text, params object?[] @params) =>
-        string.Format(CultureInfo.InvariantCulture, text, @params);
+        string.Format(CultureInfo.CurrentCulture, text, @params);
 
     public static T Pop<T>(this IList<T> source)
     {
@@ -92,13 +92,15 @@ public static class Extensions
     public static bool None<T>(this IEnumerable<T> source) =>
         source.IsNull() || !source.Any();
 
-    public static bool None<T>(this IEnumerable<T> source, Func<T, bool> predicate)
+    public static bool None<T>(this IEnumerable<T> source, Func<T, bool>? predicate)
     {
         if (source.IsNull())
         {
             return true;
         }
-        return !source.Any(predicate);
+        return predicate is null
+            ? !source.Any()
+            : !source.Any(predicate);
     }
 
     public static T AnyOne<T>(this IEnumerable<T> source)

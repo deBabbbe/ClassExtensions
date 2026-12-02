@@ -273,6 +273,22 @@ public class ExtensionsTest
     }
 
     [Test]
+    public void UseFormatTest_UsesCurrentCulture()
+    {
+        var originalCulture = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture =
+                System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+            Assert.That("{0:N1}".UseFormat(1.5), Is.EqualTo("1,5"));
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = originalCulture;
+        }
+    }
+
+    [Test]
     public void UseFormatTest_ReplacesSingleValue3Time()
     {
         const string testString = "{0}{0}{0}";
@@ -423,6 +439,13 @@ public class ExtensionsTest
     }
 
     [Test]
+    public void NoneTest_NullPredicate()
+    {
+        var list = new List<int> { 1 };
+        Assert.That(list.None(null), Is.False);
+    }
+
+    [Test]
     public void NoneTest_Empty()
     {
         var list = new List<int>();
@@ -432,7 +455,7 @@ public class ExtensionsTest
     [Test]
     public void NoneTest_Null()
     {
-        List<int> list = null;
+        List<int>? list = null;
         Assert.That(list!.None(_ => true), Is.True);
     }
 
@@ -453,14 +476,14 @@ public class ExtensionsTest
     [Test]
     public void NoneTest_Null_NoPredicate()
     {
-        List<int> list = null;
+        List<int>? list = null;
         Assert.That(list!.None(), Is.True);
     }
 
     [Test]
     public void AnyOneTest_NullThrowsException()
     {
-        List<int> list = null;
+        List<int>? list = null;
         Assert.Throws<ArgumentNullException>(() => list!.AnyOne());
     }
 
