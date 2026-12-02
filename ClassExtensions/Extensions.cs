@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Globalization;
 using System.Security.Cryptography;
 using static System.Text.Json.JsonSerializer;
 
@@ -12,7 +13,10 @@ public static class Extensions
 
     public static void ForAll<T>(this IEnumerable<T> enumerable, Action<T> action)
     {
-        if (enumerable.IsNull() || action.IsNull()) return;
+        if (enumerable.IsNull() || action.IsNull())
+        {
+            return;
+        }
 
         foreach (var entry in enumerable)
         {
@@ -56,7 +60,7 @@ public static class Extensions
         !value.IsNullOrEmpty();
 
     public static string UseFormat(this string text, params object?[] @params) =>
-        string.Format(text, @params);
+        string.Format(CultureInfo.CurrentCulture, text, @params);
 
     public static T Pop<T>(this IList<T> source)
     {
@@ -85,22 +89,35 @@ public static class Extensions
     public static Stream ToStream(this byte[] byteArray) =>
         new MemoryStream(byteArray);
 
-    public static bool None<T>(this IEnumerable<T> source, Func<T, bool>? predicate = null)
+    public static bool None<T>(this IEnumerable<T> source) =>
+        source.IsNull() || !source.Any();
+
+    public static bool None<T>(this IEnumerable<T> source, Func<T, bool>? predicate)
     {
-        if (source.IsNull()) return true;
-        return predicate == null
+        if (source.IsNull())
+        {
+            return true;
+        }
+        return predicate is null
             ? !source.Any()
             : !source.Any(predicate);
     }
 
     public static T AnyOne<T>(this IEnumerable<T> source)
     {
-        if (source.IsNullOrEmpty()) throw new ArgumentNullException(nameof(source));
+        if (source.IsNullOrEmpty())
+        {
+            throw new ArgumentNullException(nameof(source));
+        }
 
         int index = RandomNumberGenerator.GetInt32(source.Count());
         return source.ElementAt(index);
     }
 
-    private static (string selfAsString, string toCompareAsString) ConvertToJson<T>(T self, T toCompare) =>
-        (Serialize(self), Serialize(toCompare));
+    private static (string selfAsString, string toCompareAsString) ConvertToJson<T>(T self, T toCompare)
+    {
+        var selfAsString = Serialize(self);
+        var toCompareAsString = Serialize(toCompare);
+        return (selfAsString, toCompareAsString);
+    }
 }

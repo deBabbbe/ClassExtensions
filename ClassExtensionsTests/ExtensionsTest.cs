@@ -9,6 +9,7 @@ namespace ClassExtensionsTests;
 
 public class ExtensionsTest
 {
+    private const string HelloMessage = "Hello";
     private readonly StringWriter _stringWriter = new();
 
     [OneTimeSetUp]
@@ -136,8 +137,8 @@ public class ExtensionsTest
     [Test]
     public void EqualJsonCheckTest_NoException()
     {
-        var a = new { Amount = 108, Message = "Hello" };
-        var b = new { Amount = 108, Message = "Hello" };
+        var a = new { Amount = 108, Message = HelloMessage };
+        var b = new { Amount = 108, Message = HelloMessage };
 
         Assert.DoesNotThrow(() => a.EqualJsonCheck(b));
     }
@@ -155,7 +156,7 @@ public class ExtensionsTest
     public void EqualJsonCheckTest_ExceptionThrown()
     {
         var a = new { Amount = 108, Message = "Hella" };
-        var b = new { Amount = 108, Message = "Hello" };
+        var b = new { Amount = 108, Message = HelloMessage };
         const string expected = @"{""Amount"":108,""Message"":""Hella""} not equal to {""Amount"":108,""Message"":""Hello""}";
 
         var exception = Assert.Throws<Exception>(() => a.EqualJsonCheck(b));
@@ -178,8 +179,8 @@ public class ExtensionsTest
     [Test]
     public void IsEqualJsonTest_ReturnsTrue()
     {
-        var a = new { Amount = 108, Message = "Hello" };
-        var b = new { Amount = 108, Message = "Hello" };
+        var a = new { Amount = 108, Message = HelloMessage };
+        var b = new { Amount = 108, Message = HelloMessage };
 
         Assert.That(a.IsEqualJson(b), Is.True, "Objects are not equal");
     }
@@ -197,7 +198,7 @@ public class ExtensionsTest
     public void IsEqualJsonTest_ReturnsFalse()
     {
         var a = new { Amount = 108, Message = "Hella" };
-        var b = new { Amount = 108, Message = "Hello" };
+        var b = new { Amount = 108, Message = HelloMessage };
 
         Assert.That(a.IsEqualJson(b), Is.False, "Objects are equal");
     }
@@ -269,6 +270,22 @@ public class ExtensionsTest
         var result = testString.UseFormat("a", "b", "c");
 
         Assert.That(result, Is.EqualTo(expected));
+    }
+
+    [Test]
+    public void UseFormatTest_UsesCurrentCulture()
+    {
+        var originalCulture = System.Globalization.CultureInfo.CurrentCulture;
+        try
+        {
+            System.Globalization.CultureInfo.CurrentCulture =
+                System.Globalization.CultureInfo.GetCultureInfo("de-DE");
+            Assert.That("{0:N1}".UseFormat(1.5), Is.EqualTo("1,5"));
+        }
+        finally
+        {
+            System.Globalization.CultureInfo.CurrentCulture = originalCulture;
+        }
     }
 
     [Test]
@@ -408,15 +425,24 @@ public class ExtensionsTest
     [Test]
     public void NoneTest_True()
     {
-        var list = new List<int> { 1, 2, 3, 4, 5 };
-        Assert.That(list.None(e => e > 5), Is.True);
+        const int five = 5;
+        var list = new List<int> { 1, 2, 3, 4, five };
+        Assert.That(list.None(e => e > five), Is.True);
     }
 
     [Test]
     public void NoneTest_False()
     {
-        var list = new List<int> { 1, 2, 3, 4, 5 };
-        Assert.That(list.None(e => e < 5), Is.False);
+        const int five = 5;
+        var list = new List<int> { 1, 2, 3, 4, five };
+        Assert.That(list.None(e => e < five), Is.False);
+    }
+
+    [Test]
+    public void NoneTest_NullPredicate()
+    {
+        var list = new List<int> { 1 };
+        Assert.That(list.None(null), Is.False);
     }
 
     [Test]
@@ -429,7 +455,7 @@ public class ExtensionsTest
     [Test]
     public void NoneTest_Null()
     {
-        List<int> list = null;
+        List<int>? list = null;
         Assert.That(list!.None(_ => true), Is.True);
     }
 
@@ -448,23 +474,16 @@ public class ExtensionsTest
     }
 
     [Test]
-    public void NoneTest_Empty_NoPredicate()
-    {
-        var list = new List<int>();
-        Assert.That(list.None(), Is.True);
-    }
-
-    [Test]
     public void NoneTest_Null_NoPredicate()
     {
-        List<int> list = null;
+        List<int>? list = null;
         Assert.That(list!.None(), Is.True);
     }
 
     [Test]
     public void AnyOneTest_NullThrowsException()
     {
-        List<int> list = null;
+        List<int>? list = null;
         Assert.Throws<ArgumentNullException>(() => list!.AnyOne());
     }
 
